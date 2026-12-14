@@ -1,0 +1,118 @@
+<html>
+<head>
+<title>PRUEBAS.md</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+PRUEBAS.md</font>
+</center></td></tr></table>
+<pre><span class="s0"># </span><span class="s1">PRUEBAS.md — CentralPedidos</span>
+
+<span class="s0">## </span><span class="s1">Datos de la ejecución</span>
+
+<span class="s0">- </span><span class="s1">**Personalización:** Aguilera</span>
+<span class="s0">- </span><span class="s1">**P:** 8</span>
+<span class="s0">- </span><span class="s1">**N:** 28 pedidos / identificadores</span>
+<span class="s0">- </span><span class="s1">**C:** 4 consumidores</span>
+<span class="s0">- </span><span class="s1">**Capacidad de la cola:** 3</span>
+<span class="s0">- </span><span class="s1">**Identificadores:** del 1 al 28</span>
+<span class="s0">- </span><span class="s1">**Suma esperada:** 406</span>
+<span class="s0">- </span><span class="s1">**Incrementos por hilo en la Parte C:** 1008</span>
+<span class="s0">- </span><span class="s1">**Incrementos totales esperados en la Parte C:** 2016</span>
+
+<span class="s0">## </span><span class="s1">Parte A — Reparto de rangos entre hilos</span>
+
+<span class="s1">Se ejecutó el programa con cuatro trabajadores. Cada hilo recibió un rango independiente, sin huecos ni solapamientos, y calculó su suma.</span>
+
+<span class="s0">| </span><span class="s1">Hilo </span><span class="s0">| </span><span class="s1">Rango </span><span class="s0">| </span><span class="s1">Suma obtenida </span><span class="s0">|</span>
+<span class="s0">|---|---:|---:|</span>
+<span class="s0">| </span><span class="s1">Trabajador-1 </span><span class="s0">| </span><span class="s1">1–7 </span><span class="s0">| </span><span class="s1">28 </span><span class="s0">|</span>
+<span class="s0">| </span><span class="s1">Trabajador-2 </span><span class="s0">| </span><span class="s1">8–14 </span><span class="s0">| </span><span class="s1">77 </span><span class="s0">|</span>
+<span class="s0">| </span><span class="s1">Trabajador-3 </span><span class="s0">| </span><span class="s1">15–21 </span><span class="s0">| </span><span class="s1">126 </span><span class="s0">|</span>
+<span class="s0">| </span><span class="s1">Trabajador-4 </span><span class="s0">| </span><span class="s1">22–28 </span><span class="s0">| </span><span class="s1">175 </span><span class="s0">|</span>
+<span class="s0">| </span><span class="s1">**Total** </span><span class="s0">| </span><span class="s1">**1–28** </span><span class="s0">| </span><span class="s1">**406** </span><span class="s0">|</span>
+
+<span class="s1">La suma obtenida coincide con la suma esperada de los números del 1 al 28:</span>
+
+<span class="s1">**Resultado: correcto.**</span>
+
+<span class="s0">## </span><span class="s1">Parte B — Control de un hilo</span>
+
+<span class="s1">Se comprobó el ciclo de control del hilo:</span>
+
+<span class="s0">1. </span><span class="s1">Inicio en estado pausado.</span>
+<span class="s0">2. </span><span class="s1">Espera de la señal de llegada mediante `CountDownLatch`.</span>
+<span class="s0">3. </span><span class="s1">Reanudación.</span>
+<span class="s0">4. </span><span class="s1">Solicitud de pausa.</span>
+<span class="s0">5. </span><span class="s1">Nueva reanudación.</span>
+<span class="s0">6. </span><span class="s1">Finalización mediante interrupción y espera de terminación con `join()`.</span>
+
+<span class="s1">En la ejecución observada, el hilo terminó y el programa indicó `isFinalizado = true`. Los estados consultados con `getState()` fueron observaciones puntuales; pueden variar según el momento de la consulta.</span>
+
+<span class="s1">**Resultado: correcto en la ejecución observada.**</span>
+
+<span class="s0">## </span><span class="s1">Parte C — Acceso concurrente al contador</span>
+
+<span class="s1">Cada uno de los dos hilos realizó 1008 incrementos; el total esperado era 2016.</span>
+
+<span class="s0">| </span><span class="s1">Variante </span><span class="s0">| </span><span class="s1">Resultado obtenido </span><span class="s0">| </span><span class="s1">Esperado </span><span class="s0">|</span>
+<span class="s0">|---|---:|---:|</span>
+<span class="s0">| </span><span class="s1">Incremento inseguro </span><span class="s0">| </span><span class="s1">1008 </span><span class="s0">| </span><span class="s1">2016 </span><span class="s0">|</span>
+<span class="s0">| </span><span class="s1">Incremento sincronizado </span><span class="s0">| </span><span class="s1">2016 </span><span class="s0">| </span><span class="s1">2016 </span><span class="s0">|</span>
+
+<span class="s1">La versión insegura perdió actualizaciones debido a la carrera entre lectura y escritura. La versión sincronizada alcanzó el total esperado.</span>
+
+<span class="s1">**Resultado:**</span>
+<span class="s0">- </span><span class="s1">Versión insegura: se reprodujo la pérdida de actualizaciones.</span>
+<span class="s0">- </span><span class="s1">Versión segura: correcto.</span>
+
+<span class="s0">## </span><span class="s1">Parte D — Productor y consumidores</span>
+
+<span class="s0">### </span><span class="s1">Modo normal</span>
+
+<span class="s1">El productor introdujo los pedidos del 1 al 28 en una `ArrayBlockingQueue` de capacidad 3. Los cuatro consumidores los retiraron y registraron. El orden de procesamiento fue concurrente y no se asumió un orden fijo entre consumidores.</span>
+
+<span class="s1">Al finalizar se verificó:</span>
+
+<span class="s0">- </span><span class="s1">Cantidad procesada: **28**, esperada **28**.</span>
+<span class="s0">- </span><span class="s1">Suma procesada: **406**, esperada **406**.</span>
+<span class="s0">- </span><span class="s1">Frecuencia de cada identificador: **1**.</span>
+<span class="s0">- </span><span class="s1">Se enviaron cuatro sentinelas `-1`, uno por consumidor, para finalizar la ejecución normal.</span>
+
+<span class="s1">**Resultado: correcto; todos los pedidos se procesaron exactamente una vez en la ejecución observada.**</span>
+
+<span class="s0">### </span><span class="s1">Modo de error simulado</span>
+
+<span class="s1">Se provocó una excepción del productor justo antes de introducir el pedido 5. El manejador de excepciones no capturadas registró el fallo y se interrumpió a los consumidores activos.</span>
+
+<span class="s1">Resultado parcial observado:</span>
+
+<span class="s0">- </span><span class="s1">Pedidos introducidos/procesados: **1, 2, 3 y 4**.</span>
+<span class="s0">- </span><span class="s1">Cantidad procesada: **4**.</span>
+<span class="s0">- </span><span class="s1">Suma procesada: **10**.</span>
+<span class="s0">- </span><span class="s1">La ejecución se marcó como incompleta/fallida; no se presentó como procesamiento válido de todos los pedidos.</span>
+
+<span class="s1">**Resultado: comportamiento de error detectado y ejecución parcial identificada correctamente.**</span>
+
+<span class="s0">## </span><span class="s1">Conclusión</span>
+
+<span class="s1">En la ejecución compartida:</span>
+
+<span class="s0">- </span><span class="s1">La Parte A repartió correctamente los 28 identificadores y obtuvo la suma 406.</span>
+<span class="s0">- </span><span class="s1">La Parte B completó el ciclo de pausa, reanudación e interrupción.</span>
+<span class="s0">- </span><span class="s1">La Parte C mostró la pérdida de actualizaciones en la variante insegura y el resultado esperado en la sincronizada.</span>
+<span class="s0">- </span><span class="s1">La Parte D procesó todos los pedidos una vez en modo normal y detectó explícitamente la ejecución incompleta en el modo de error.</span>
+
+<span class="s1">El proceso terminó con código de salida 0 porque el escenario de error simulado fue gestionado por el programa; esto no significa que el modo de error procesara todos los pedidos.</span>
+
+<span class="s1">Estas pruebas documentan la salida observada en una ejecución concreta. No garantizan por sí solas el mismo orden de mensajes ni los mismos estados instantáneos de los hilos en todas las ejecuciones.</span>
+</pre>
+</body>
+</html>

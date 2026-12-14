@@ -1,0 +1,43 @@
+<html>
+<head>
+<title>PREGUNTAS.md</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+PREGUNTAS.md</font>
+</center></td></tr></table>
+<pre><span class="s0"># </span><span class="s1">Preguntas teóricas — CentralPedidos</span>
+
+<span class="s0">## </span><span class="s1">1. ¿Qué ocurriría si ejecutaras run() directamente en lugar de start()?</span>
+
+<span class="s1">**Respuesta:** El trabajo se haría en el mismo hilo, sin crear otro. Con `start()`, se inicia otro hilo y ambos pueden trabajar a la vez.</span>
+
+<span class="s0">## </span><span class="s1">2. ¿Qué efecto tendría hacer start() y join() de cada trabajador antes de iniciar el siguiente?</span>
+
+<span class="s1">**Respuesta:** Cada trabajador terminaría antes de que empezara el siguiente. Trabajarían uno detrás de otro, en lugar de hacerlo al mismo tiempo.</span>
+
+<span class="s0">## </span><span class="s1">3. ¿Por qué wait() debe comprobar su condición dentro de un while?</span>
+
+<span class="s1">**Respuesta:** Porque al despertarse puede que todavía no se cumpla la condición para continuar. El `while` la vuelve a comprobar y, si hace falta, el hilo espera otra vez.</span>
+
+<span class="s0">## </span><span class="s1">4. ¿Por qué se necesita un centinela por consumidor?</span>
+
+<span class="s1">**Respuesta:** Porque cada consumidor necesita su propia señal para saber que debe terminar. Con un solo centinela, los demás podrían quedarse esperando.</span>
+
+<span class="s0">## </span><span class="s1">5. ¿Qué puede pasar si el productor falla antes de introducir los centinelas?</span>
+
+<span class="s1">**Respuesta:** Los consumidores podrían quedarse esperando pedidos que nunca llegarán. Por eso hay que detectar el fallo y detener correctamente a los consumidores.</span>
+
+<span class="s0">## </span><span class="s1">6. ¿Por qué el consumidor que procesa más pedidos puede cambiar entre ejecuciones?</span>
+
+<span class="s1">**Respuesta:** Porque los consumidores trabajan a la vez y no siempre avanzan al mismo ritmo. En cada ejecución, uno diferente puede acabar procesando más pedidos.</span>
+</pre>
+</body>
+</html>
